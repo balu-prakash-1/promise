@@ -140,7 +140,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);ou
   <section id="s-intro" class="screen active" aria-label="Intro">
     <div class="name" id="intro-name">Audrey,</div>
     <div class="line" id="intro-line">it's your day,<br>birthday girl 🎂</div>
-    <div class="hint">tap anywhere</div>
+    <div class="hint">tap anywhere to begin ♪</div>
   </section>
 
   <section id="s-envelope" class="screen" aria-label="Envelope">
@@ -175,7 +175,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);ou
     </div>
   </section>
 </main>
-<audio id="bgm" src="music.mp3" loop preload="auto" playsinline></audio>
+<audio id="bgm" src="music.mp3" loop autoplay preload="auto" playsinline></audio>
 <button id="music" aria-label="Music on or off" aria-pressed="true">♪</button>
 <div class="toast" id="toast">Link copied</div>
 
@@ -201,7 +201,7 @@ const CONFIG = {
     "I'm not asking you to be sure today.\nTake all the time you need.\nI only ask that you remember:\nthere is someone out here\nwho chose you\nbefore you ever said a word,\nand who will keep choosing you,\nwhatever you decide."
   ],
   signature: "Yours, always",
-  typewriter: false,                      // true = letter types out slowly, false = appears at once
+  typewriter: true,                       // true = letter types out slowly, false = appears at once
   giftButton: "there's one more thing ✨",
   galaxyHint: "spin the galaxy, then tap it",
   photoSubtitle: "my heart is yours to keep",
@@ -283,7 +283,7 @@ $('env').addEventListener('keydown', e => { if (e.key==='Enter'||e.key===' ') op
 
 /* ---------- letter typing ---------- */
 const letterEl = $('letter');
-let typing = false, typeDone = false, skip = false;
+let typing = false, typeDone = false;
 const lt = document.createElement('h2'); lt.className = 'ltitle'; lt.textContent = CONFIG.letterTitle; letterEl.appendChild(lt);
 const paras = CONFIG.letter.map(txt => { const p = document.createElement('p'); letterEl.appendChild(p); return p; });
 const sig = document.createElement('div'); sig.className = 'sig'; sig.textContent = CONFIG.signature; letterEl.appendChild(sig);
@@ -304,12 +304,12 @@ async function startTyping(){
     const p = paras[i], cs = chars(CONFIG.letter[i]);
     p.appendChild(caret);
     for (let j=0;j<cs.length;j++){
-      if (skip || reduceMotion){ p.textContent = CONFIG.letter[i]; break; }
+      if (reduceMotion){ p.textContent = CONFIG.letter[i]; break; }
       caret.before(document.createTextNode(cs[j]));
       letterEl.scrollTop = letterEl.scrollHeight;
       await new Promise(r => setTimeout(r, /[.!?]/.test(cs[j]) ? 200 : cs[j]==='\n' ? 120 : 24));
     }
-    if (!skip && !reduceMotion) await new Promise(r => setTimeout(r, 260));
+    if (!reduceMotion) await new Promise(r => setTimeout(r, 260));
   }
   caret.remove();
   typeDone = true;
@@ -317,7 +317,6 @@ async function startTyping(){
   letterEl.scrollTop = letterEl.scrollHeight;
   setTimeout(() => $('giftbtn').classList.add('show'), 700);
 }
-$('s-letter').addEventListener('click', e => { if (!typeDone && e.target.id !== 'giftbtn') skip = true; });
 $('giftbtn').addEventListener('click', e => { e.stopPropagation(); show('s-gift'); startGift(); });
 
 /* ---------- gift: confetti, galaxy, photo morph ---------- */
@@ -557,6 +556,7 @@ mbtn.addEventListener('click', e => { e.stopPropagation(); if (!actx && !fileAud
 const firstTap = () => { if (musicOn) startMusic(); if (actx && actx.state === 'suspended' && musicOn) actx.resume(); };
 startMusic();
 addEventListener('pointerdown', firstTap, { once: true });
+addEventListener('touchstart', firstTap, { once: true, passive: true });
 addEventListener('touchend', firstTap, { once: true });
 addEventListener('keydown', firstTap, { once: true });
 addEventListener('click', firstTap, { once: true });
