@@ -201,6 +201,7 @@ const CONFIG = {
     "I'm not asking you to be sure today.\nTake all the time you need.\nI only ask that you remember:\nthere is someone out here\nwho chose you\nbefore you ever said a word,\nand who will keep choosing you,\nwhatever you decide."
   ],
   signature: "Yours, always",
+  typewriter: false,                      // true = letter types out slowly, false = appears at once
   giftButton: "there's one more thing ✨",
   galaxyHint: "spin the galaxy, then tap it",
   photoSubtitle: "my heart is yours to keep",
@@ -290,6 +291,13 @@ const chars = s => Array.from(s); // keeps emoji whole
 
 async function startTyping(){
   if (typing) return; typing = true;
+  if (!CONFIG.typewriter){
+    paras.forEach((p, i) => { p.textContent = CONFIG.letter[i]; });
+    typeDone = true;
+    setTimeout(() => sig.classList.add('show'), 600);
+    setTimeout(() => $('giftbtn').classList.add('show'), 1200);
+    return;
+  }
   await new Promise(r => setTimeout(r, 900));
   const caret = document.createElement('span'); caret.className = 'caret';
   for (let i=0;i<paras.length;i++){
