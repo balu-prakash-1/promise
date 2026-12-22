@@ -307,9 +307,9 @@ async function startTyping(){
       if (reduceMotion){ p.textContent = CONFIG.letter[i]; break; }
       caret.before(document.createTextNode(cs[j]));
       letterEl.scrollTop = letterEl.scrollHeight;
-      await new Promise(r => setTimeout(r, /[.!?]/.test(cs[j]) ? 200 : cs[j]==='\n' ? 120 : 24));
+      await new Promise(r => setTimeout(r, /[.!?]/.test(cs[j]) ? 320 : cs[j]==='\n' ? 200 : 36));
     }
-    if (!reduceMotion) await new Promise(r => setTimeout(r, 260));
+    if (!reduceMotion) await new Promise(r => setTimeout(r, 450));
   }
   caret.remove();
   typeDone = true;
